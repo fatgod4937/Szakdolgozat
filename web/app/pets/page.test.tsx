@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { routerFuture } from "../router-future";
 import i18n from "../i18n";
 import PetsCreatePage from "./page";
 
@@ -62,7 +63,7 @@ function renderForm(path = "/pets/new") {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter future={routerFuture} initialEntries={[path]}>
       <QueryClientProvider client={queryClient}>
         <Routes>
           <Route path="/pets/new" element={<PetsCreatePage />} />
@@ -126,7 +127,7 @@ describe("listing photo previews", () => {
       defaultOptions: { queries: { retry: false } },
     });
     const { container } = render(
-      <MemoryRouter initialEntries={["/pets/new?edit=pet-1"]}>
+      <MemoryRouter future={routerFuture} initialEntries={["/pets/new?edit=pet-1"]}>
         <QueryClientProvider client={queryClient}>
           <PetsCreatePage />
         </QueryClientProvider>

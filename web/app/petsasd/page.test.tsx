@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
+import { routerFuture } from "../router-future";
 import i18n from "../i18n";
 import type { PetRecord } from "../utils/pets-api";
 import { PetCard } from "./page";
@@ -63,7 +64,7 @@ function renderCard(pet: PetRecord = petFixture) {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <MemoryRouter>
+    <MemoryRouter future={routerFuture}>
       <QueryClientProvider client={queryClient}>
         <PetCard pet={pet} />
       </QueryClientProvider>

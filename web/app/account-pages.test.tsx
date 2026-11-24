@@ -7,6 +7,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { routerFuture } from "./router-future";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sha256 } from "js-sha256";
 import i18n from "./i18n";
@@ -39,6 +40,7 @@ function renderPage(path: string, element: React.ReactNode, state?: object) {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter
+        future={routerFuture}
         initialEntries={[
           {
             pathname: path.split("?")[0],

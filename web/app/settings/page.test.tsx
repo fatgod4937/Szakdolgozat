@@ -8,6 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { routerFuture } from "../router-future";
 import { sha256 } from "js-sha256";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../i18n";
@@ -48,7 +49,7 @@ function renderSettings() {
   });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/settings"]}>
+      <MemoryRouter future={routerFuture} initialEntries={["/settings"]}>
         <Routes>
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/auth" element={<p>Login destination</p>} />

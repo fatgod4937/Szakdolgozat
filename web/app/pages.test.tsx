@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { routerFuture } from "./router-future";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "./i18n";
 import Home from "./page";
@@ -103,7 +104,7 @@ function renderPage(path: string, route: string, element: React.ReactNode) {
   });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter future={routerFuture} initialEntries={[path]}>
         <Routes>
           <Route path={route} element={element} />
           <Route path="/pets" element={<p>Pets destination</p>} />

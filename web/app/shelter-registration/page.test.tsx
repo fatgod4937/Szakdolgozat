@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { routerFuture } from "../router-future";
 import { sha256 } from "js-sha256";
 import i18n from "../i18n";
 import ShelterRegistrationPage from "./page";
@@ -38,7 +39,7 @@ function renderRegistration() {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
-    <MemoryRouter initialEntries={["/shelter-registration"]}>
+    <MemoryRouter future={routerFuture} initialEntries={["/shelter-registration"]}>
       <QueryClientProvider client={client}>
         <Routes>
           <Route

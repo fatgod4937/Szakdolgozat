@@ -8,6 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { routerFuture } from "../router-future";
 import { sha256 } from "js-sha256";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../i18n";
@@ -57,7 +58,7 @@ function renderAuth(path = "/auth") {
   });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter future={routerFuture} initialEntries={[path]}>
         <Routes>
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/pets" element={<p>Browse destination</p>} />

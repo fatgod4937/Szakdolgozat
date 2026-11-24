@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { routerFuture } from "../../router-future";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../../i18n";
 import RequireAuth from "./RequireAuth";
@@ -23,7 +24,7 @@ function renderProtected(allowUnverified = false) {
   });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/protected"]}>
+      <MemoryRouter future={routerFuture} initialEntries={["/protected"]}>
         <Routes>
           <Route
             path="/protected"

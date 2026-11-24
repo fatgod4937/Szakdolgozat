@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { routerFuture } from "../router-future";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ShelterApplicationPage from "./page";
 
@@ -37,7 +38,7 @@ function renderPage() {
   });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/shelter-application"]}>
+      <MemoryRouter future={routerFuture} initialEntries={["/shelter-application"]}>
         <Routes>
           <Route
             path="/shelter-application"

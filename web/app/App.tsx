@@ -27,10 +27,11 @@ import ProfilePage from "./profile/page";
 import ShelterApplicationPage from "./shelter-application/page";
 import ShelterRegistrationPage from "./shelter-registration/page";
 import useChatNotifications from "./hooks/useChatNotifications";
+import { routerFuture } from "./router-future";
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={routerFuture}>
       <AppContent />
     </BrowserRouter>
   );

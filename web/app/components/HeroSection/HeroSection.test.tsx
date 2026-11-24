@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
+import { routerFuture } from "../../router-future";
 import i18n from "../../i18n";
 import HeroSection from "./HeroSection";
 
@@ -13,7 +14,7 @@ describe("HeroSection", () => {
   it("updates the hero text and registration link when the language changes", async () => {
     await i18n.changeLanguage("en");
     render(
-      <MemoryRouter>
+      <MemoryRouter future={routerFuture}>
         <HeroSection />
       </MemoryRouter>,
     );
