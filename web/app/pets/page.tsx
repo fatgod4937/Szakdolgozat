@@ -521,7 +521,7 @@ export default function PetsCreatePage() {
           </div>
 
           <div className="rounded-[2rem] border border-black/8 bg-white/90 p-4 shadow-[0_24px_70px_rgba(0,0,0,0.08)] lg:flex-1">
-            <div className="flex items-center justify-between gap-4 px-1 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-4 px-1 pt-1">
               <div>
                 <h2 className="text-xl font-semibold text-black">
                   {t("petForm.photos")}
@@ -534,7 +534,7 @@ export default function PetsCreatePage() {
               <button
                 type="button"
                 onClick={openPhotoPicker}
-                className="rounded-full bg-[#fec8e9] px-4 py-2 text-sm font-semibold text-black shadow-[0_14px_30px_rgba(254,200,233,0.45)] transition hover:bg-[#ffb9df]"
+                className="shrink-0 rounded-full bg-[#fec8e9] px-4 py-2 text-sm font-semibold text-black shadow-[0_14px_30px_rgba(254,200,233,0.45)] transition hover:bg-[#ffb9df]"
               >
                 {t("petForm.addPhotos")}
               </button>
@@ -901,7 +901,7 @@ export default function PetsCreatePage() {
                 ) : null}
               </label>
 
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {toggleFields.map((item) => {
                   const active = watchedValues[item.field];
 
