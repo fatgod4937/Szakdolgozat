@@ -43,7 +43,7 @@ describe('support AI provider', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('uses the OpenRouter model and key even when legacy settings exist', async () => {
+  it('requests the ordered free OpenRouter models and key even when legacy settings exist', async () => {
     const service = await createService({
       OPENROUTER_API_KEY: 'test-openrouter-key',
       AI_API_KEY: 'test-legacy-key',
@@ -62,9 +62,14 @@ describe('support AI provider', () => {
       Authorization: 'Bearer test-openrouter-key',
       'Content-Type': 'application/json',
     });
-    expect(JSON.parse(String(options?.body))).toEqual(
+    const body = JSON.parse(String(options?.body));
+    expect(body).not.toHaveProperty('model');
+    expect(body).toEqual(
       expect.objectContaining({
-        model: 'google/gemma-4-31b-it:free',
+        models: [
+          'google/gemma-4-31b-it:free',
+          'meta-llama/llama-3.3-70b-instruct:free',
+        ],
         messages: expect.arrayContaining([
           { role: 'user', content: 'Another question?' },
         ]),

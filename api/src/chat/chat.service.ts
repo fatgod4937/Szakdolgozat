@@ -169,7 +169,10 @@ export class ChatService {
     }
 
     const endpoint = 'https://openrouter.ai/api/v1/chat/completions';
-    const model = 'google/gemma-4-31b-it:free';
+    const models = [
+      'google/gemma-4-31b-it:free',
+      'meta-llama/llama-3.3-70b-instruct:free',
+    ];
     const systemMessage = [
       'You are the Floofs adoption app support assistant.',
       'Reply in the same language as the user question, even when it is not English or Hungarian. Translate documented answers faithfully when needed.',
@@ -191,7 +194,7 @@ export class ChatService {
         },
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
-          model,
+          models,
           messages: [
             { role: 'system', content: systemMessage },
             { role: 'user', content: trimmedQuestion },
@@ -211,7 +214,7 @@ export class ChatService {
 
       if (!response.ok) {
         this.logger.error(
-          `AI provider ${endpoint} (model ${model}) responded ${response.status}`,
+          `AI provider ${endpoint} (models ${models.join(', ')}) responded ${response.status}`,
         );
         throw new Error(`AI provider responded with ${response.status}`);
       }
