@@ -171,7 +171,7 @@ export class ChatService {
     const endpoint = 'https://openrouter.ai/api/v1/chat/completions';
     const models = [
       'google/gemma-4-31b-it:free',
-      'meta-llama/llama-3.3-70b-instruct:free',
+      'nvidia/nemotron-3.5-lightning:free',
     ];
     const systemMessage = [
       'You are the Floofs adoption app support assistant.',

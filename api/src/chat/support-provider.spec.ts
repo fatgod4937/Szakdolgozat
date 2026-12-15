@@ -68,7 +68,7 @@ describe('support AI provider', () => {
       expect.objectContaining({
         models: [
           'google/gemma-4-31b-it:free',
-          'meta-llama/llama-3.3-70b-instruct:free',
+          'nvidia/nemotron-3.5-lightning:free',
         ],
         messages: expect.arrayContaining([
           { role: 'user', content: 'Another question?' },
