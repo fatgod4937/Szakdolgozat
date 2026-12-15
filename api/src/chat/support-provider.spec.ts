@@ -105,6 +105,26 @@ describe('support AI provider', () => {
   });
 
   it.each([
+    ['hu-HU', 'How do I edit my profile?', 'Hungarian'],
+    ['en', 'Hogyan szerkeszthetem a profilomat?', 'English'],
+    ['de', 'Wie bearbeite ich mein Profil?', 'English'],
+  ])(
+    'instructs the model to answer in the app language for %s',
+    async (language, question, answerLanguage) => {
+      const service = await createService({ OPENROUTER_API_KEY: 'test-key' });
+      await service.answerSupportQuestion(question, language);
+
+      const body = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body)) as {
+        messages: Array<{ role: string; content: string }>;
+      };
+      expect(body.messages[0].content).toContain(
+        `Reply in ${answerLanguage}, regardless of the language of the user's question.`,
+      );
+      expect(body.messages[1]).toEqual({ role: 'user', content: question });
+    },
+  );
+
+  it.each([
     ['hu', 'Ismert válasz.', 'Known answer.'],
     ['en', 'Known answer.', 'Ismert válasz.'],
     ['de', 'Known answer.', 'Ismert válasz.'],

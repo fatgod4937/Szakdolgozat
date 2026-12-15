@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import i18n from "../../i18n";
@@ -17,6 +17,26 @@ beforeEach(async () => {
   await i18n.changeLanguage("hu");
 });
 afterEach(cleanup);
+
+it.each([
+  ["hu", "How do I edit my profile?", "hu"],
+  ["en", "Hogyan szerkeszthetem a profilomat?", "en"],
+  ["fr", "How do I edit my profile?", "en"],
+])("sends the resolved app language for %s", async (language, question, locale) => {
+  await i18n.changeLanguage(language);
+  mocks.ask.mockResolvedValue({ answer: "Answer" });
+  render(
+    <MemoryRouter>
+      <QuickActions />
+    </MemoryRouter>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: i18n.t("actions.support") }));
+  fireEvent.change(screen.getByPlaceholderText(i18n.t("actions.message")), {
+    target: { value: question },
+  });
+  fireEvent.click(screen.getByRole("button", { name: i18n.t("actions.send") }));
+  await waitFor(() => expect(mocks.ask).toHaveBeenCalledWith(question, locale));
+});
 
 it("reports a temporary failure and restores the question for retry", async () => {
   mocks.ask.mockRejectedValue(new Error("rate limited"));

@@ -87,7 +87,10 @@ export default function QuickActions() {
       { content: question, sender: "user" },
     ]);
     try {
-      const { answer } = await askPublicSupportQuestion(question, i18n.language);
+      const { answer } = await askPublicSupportQuestion(
+        question,
+        i18n.resolvedLanguage ?? i18n.language,
+      );
       setSupportMessages((messages) => [
         ...messages,
         { content: answer, sender: "assistant" },
