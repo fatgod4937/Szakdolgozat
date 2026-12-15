@@ -117,6 +117,8 @@ type EncryptedMessagePayload = {
   }>;
 };
 
+const SUPPORT_REQUEST_TIMEOUT_MS = 45_000;
+
 @Injectable()
 export class ChatService {
   private supportKnowledgeBase?: Promise<string>;
@@ -185,6 +187,7 @@ export class ChatService {
       this.getModelKnowledgeBase(knowledgeBase, isHungarian),
     ].join('\n\n');
 
+    const timeoutSignal = AbortSignal.timeout(SUPPORT_REQUEST_TIMEOUT_MS);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -192,7 +195,7 @@ export class ChatService {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
-        signal: AbortSignal.timeout(20000),
+        signal: timeoutSignal,
         body: JSON.stringify({
           models,
           messages: [
@@ -235,6 +238,18 @@ export class ChatService {
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
+      }
+      if (
+        timeoutSignal.aborted &&
+        timeoutSignal.reason?.name === 'TimeoutError'
+      ) {
+        this.logger.warn(
+          `OpenRouter support request timed out after ${SUPPORT_REQUEST_TIMEOUT_MS}ms.`,
+        );
+        throw new HttpException(
+          'Support timed out. Please try again later.',
+          HttpStatus.GATEWAY_TIMEOUT,
+        );
       }
       this.logger.error(
         `AI support request failed: ${error instanceof Error ? error.message : String(error)}`,

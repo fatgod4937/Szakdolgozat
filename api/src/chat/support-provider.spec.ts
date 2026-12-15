@@ -30,6 +30,17 @@ describe('support AI provider', () => {
     return module.get(ChatService);
   }
 
+  function useControlledTimeout() {
+    jest.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const controller = new AbortController();
+      setTimeout(
+        () => controller.abort(new DOMException('Timed out', 'TimeoutError')),
+        ms,
+      );
+      return controller.signal;
+    });
+  }
+
   beforeEach(() => {
     fetchSpy = jest
       .spyOn(globalThis, 'fetch')
@@ -138,6 +149,73 @@ describe('support AI provider', () => {
       status: 429,
     });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a response to arrive after the previous 20-second timeout', async () => {
+    const service = await createService({ OPENROUTER_API_KEY: 'test-key' });
+    jest.useFakeTimers();
+    try {
+      useControlledTimeout();
+      fetchSpy.mockImplementation(
+        (_url, options) =>
+          new Promise((resolve, reject) => {
+            options?.signal?.addEventListener('abort', () =>
+              reject(options.signal?.reason),
+            );
+            setTimeout(
+              () =>
+                resolve(
+                  new Response(
+                    JSON.stringify({
+                      choices: [{ message: { content: 'Slow answer' } }],
+                    }),
+                  ),
+                ),
+              21_000,
+            );
+          }),
+      );
+
+      const result = service.answerSupportQuestion('Another question?', 'en');
+      await jest.advanceTimersByTimeAsync(21_000);
+      await expect(result).resolves.toEqual({ answer: 'Slow answer' });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('reports a timeout so the client can retry the question', async () => {
+    const service = await createService({ OPENROUTER_API_KEY: 'test-key' });
+    jest.useFakeTimers();
+    try {
+      useControlledTimeout();
+      fetchSpy.mockImplementation(
+        (_url, options) =>
+          new Promise((_resolve, reject) => {
+            options?.signal?.addEventListener('abort', () =>
+              reject(options.signal?.reason),
+            );
+          }),
+      );
+
+      let settled = false;
+      const result = service.answerSupportQuestion('Another question?', 'en');
+      const rejected = expect(result).rejects.toMatchObject({ status: 504 });
+      void result.then(
+        () => {
+          settled = true;
+        },
+        () => {
+          settled = true;
+        },
+      );
+      await jest.advanceTimersByTimeAsync(44_999);
+      expect(settled).toBe(false);
+      await jest.advanceTimersByTimeAsync(1);
+      await rejected;
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('returns the existing support fallback for other provider failures', async () => {
