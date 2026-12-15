@@ -70,6 +70,7 @@ describe('support AI provider', () => {
           'google/gemma-4-31b-it:free',
           'nvidia/nemotron-3.5-lightning:free',
         ],
+        reasoning: { enabled: false },
         messages: expect.arrayContaining([
           { role: 'user', content: 'Another question?' },
         ]),

@@ -200,6 +200,7 @@ export class ChatService {
             { role: 'user', content: trimmedQuestion },
           ],
           max_tokens: 220,
+          reasoning: { enabled: false },
           temperature: 0.3,
         }),
       });
