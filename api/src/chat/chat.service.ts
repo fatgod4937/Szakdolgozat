@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -177,7 +179,7 @@ export class ChatService {
       `If the answer is not present in the knowledge base, reply only that you cannot answer it and ask the user to contact Floofs support by email${supportEmail ? ` at ${supportEmail}` : ''}.`,
       'Never ask for passwords, verification tokens, payment details, or private keys.',
       'Knowledge base:',
-      knowledgeBase,
+      this.getModelKnowledgeBase(knowledgeBase, isHungarian),
     ].join('\n\n');
 
     try {
@@ -199,6 +201,14 @@ export class ChatService {
         }),
       });
 
+      if (response.status === 429) {
+        this.logger.warn('OpenRouter rate limit reached for support requests.');
+        throw new HttpException(
+          'Support is temporarily rate limited. Please try again later.',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+
       if (!response.ok) {
         this.logger.error(
           `AI provider ${endpoint} (model ${model}) responded ${response.status}`,
@@ -219,6 +229,9 @@ export class ChatService {
         answer: answer || this.getSupportFallback(isHungarian, supportEmail),
       };
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
       this.logger.error(
         `AI support request failed: ${error instanceof Error ? error.message : String(error)}`,
       );
@@ -282,6 +295,22 @@ export class ChatService {
     return isHungarian
       ? `Erre a kérdésre nem tudok válaszolni. Kérlek, vedd fel a kapcsolatot a Floofs ügyfélszolgálatával e-mailben${emailSuffix}`
       : `I cannot answer this question. Please contact Floofs support by email${emailSuffix}`;
+  }
+
+  private getModelKnowledgeBase(knowledgeBase: string, isHungarian: boolean) {
+    const englishAnswer = /^\*\*English answer:\*\*[^\r\n]*/m;
+    const hungarianAnswer = /^\*\*Magyar válasz:\*\*[^\r\n]*/m;
+
+    return knowledgeBase
+      .split(/(?=^### )/m)
+      .map((section) => {
+        if (!englishAnswer.test(section) || !hungarianAnswer.test(section)) {
+          return section;
+        }
+        return section.replace(isHungarian ? englishAnswer : hungarianAnswer, '');
+      })
+      .join('')
+      .replace(/(\r?\n){3,}/g, '\n\n');
   }
 
   private findDocumentedAnswer(

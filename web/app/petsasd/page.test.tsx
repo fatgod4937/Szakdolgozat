@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -81,6 +82,26 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe("PetCard", () => {
+  it("shows the species in the selected language and updates when it changes", async () => {
+    renderCard({
+      ...petFixture,
+      speciesRecord: { id: "dog", enName: "Dog", huName: "Kutya" },
+    });
+
+    expect(screen.getByText(/^Dog ·/)).toBeTruthy();
+    await act(() => i18n.changeLanguage("hu"));
+    expect(screen.getByText(/^Kutya ·/)).toBeTruthy();
+  });
+
+  it("translates known legacy species and preserves unknown ones", async () => {
+    await i18n.changeLanguage("hu");
+    const card = renderCard();
+    expect(screen.getByText(/^Kutya ·/)).toBeTruthy();
+    card.unmount();
+    renderCard({ ...petFixture, species: "Axolotl" });
+    expect(screen.getByText(/^Axolotl ·/)).toBeTruthy();
+  });
+
   it("renders the favorite control directly on the listing without a details modal", () => {
     renderCard();
 

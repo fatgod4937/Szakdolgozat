@@ -93,6 +93,7 @@ export default function QuickActions() {
         { content: answer, sender: "assistant" },
       ]);
     } catch {
+      setSupportMessage((current) => current || question);
       setSupportMessages((messages) => [
         ...messages,
         { content: t("actions.supportUnavailable"), sender: "assistant" },

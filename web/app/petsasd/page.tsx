@@ -10,6 +10,7 @@ import {
   listPets,
   addFavoritePet,
   getLocalizedBreedName,
+  getLocalizedSpeciesName,
   listFavoritePets,
   removeFavoritePet,
   searchLocations,
@@ -373,7 +374,10 @@ export function PetCard({ pet }: { pet: PetRecord }) {
         <div>
           <h2 className="text-3xl font-semibold text-black">{pet.name}</h2>
           <p className="text-sm text-black/60">
-            {pet.species} ·{" "}
+            {pet.speciesRecord
+              ? getLocalizedSpeciesName(pet.speciesRecord, i18n.language)
+              : t(`pets.species.${pet.species}`, { defaultValue: pet.species })}{" "}
+            ·{" "}
             {getLocalizedBreedName(pet.breedRecord, i18n.language) ||
               t("pets.mixed")}
           </p>
