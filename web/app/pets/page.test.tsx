@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -16,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
   species: vi.fn(),
+  breeds: vi.fn(),
   showError: vi.fn(),
   showSuccess: vi.fn(),
 }));
@@ -31,6 +33,7 @@ vi.mock("../utils/pets-api", async (importOriginal) => {
     createPet: mocks.create,
     updatePet: mocks.update,
     listSpecies: mocks.species,
+    listBreeds: mocks.breeds,
     getPet: async () => ({
       name: "Milo",
       species: "Dog",
@@ -78,7 +81,7 @@ async function fillValidListing() {
   fireEvent.change(screen.getByLabelText(i18n.t("petForm.name")), {
     target: { value: "Milo" },
   });
-  fireEvent.change(screen.getAllByPlaceholderText(i18n.t("pets.search"))[0], {
+  fireEvent.change(screen.getAllByPlaceholderText(i18n.t("petForm.search"))[0], {
     target: { value: "Dog" },
   });
   fireEvent.click(await screen.findByRole("button", { name: "Dog" }));
@@ -97,6 +100,7 @@ beforeEach(async () => {
   mocks.species.mockResolvedValue([
     { id: "dog", enName: "Dog", huName: "Kutya" },
   ]);
+  mocks.breeds.mockResolvedValue([]);
   const NativeURL = URL;
   vi.stubGlobal(
     "URL",
@@ -114,6 +118,38 @@ afterEach(() => {
 });
 
 describe("listing photo previews", () => {
+  it("closes breed suggestions after selecting a result", async () => {
+    mocks.breeds.mockResolvedValue([
+      { id: "lab", enName: "Labrador", huName: "Labrador", speciesId: "dog", species: { enName: "Dog", huName: "Kutya" } },
+    ]);
+    renderForm();
+    const breed = screen.getAllByPlaceholderText(i18n.t("petForm.search"))[1];
+    fireEvent.change(breed, { target: { value: "Lab" } });
+    expect(screen.queryByText(i18n.t("pets.none"))).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Labrador" }));
+    expect((breed as HTMLInputElement).value).toBe("Labrador");
+    expect(screen.queryByText(i18n.t("pets.none"))).toBeNull();
+    expect(screen.queryByRole("button", { name: "Labrador" })).toBeNull();
+  });
+
+  it("ignores outdated breed search results", async () => {
+    let resolveOld!: (value: unknown[]) => void;
+    mocks.breeds.mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }));
+    mocks.breeds.mockResolvedValueOnce([]);
+    renderForm();
+    const breed = screen.getAllByPlaceholderText(i18n.t("petForm.search"))[1];
+    fireEvent.change(breed, { target: { value: "Lab" } });
+    await waitFor(() => expect(mocks.breeds).toHaveBeenCalledTimes(1));
+    fireEvent.change(breed, { target: { value: "Poodle" } });
+    await waitFor(() => expect(mocks.breeds).toHaveBeenCalledTimes(2));
+    await screen.findByText(i18n.t("pets.none"));
+    await act(async () => {
+      resolveOld([{ id: "lab", enName: "Labrador", huName: "Labrador" }]);
+    });
+    expect(screen.queryByRole("button", { name: "Labrador" })).toBeNull();
+    expect(screen.getByText(i18n.t("pets.none"))).toBeTruthy();
+  });
+
   it("opens existing and newly selected photos without interfering with removal", async () => {
     const NativeURL = URL;
     vi.stubGlobal(

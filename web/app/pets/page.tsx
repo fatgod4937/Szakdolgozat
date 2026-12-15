@@ -141,6 +141,7 @@ export default function PetsCreatePage() {
   const [breedSearch, setBreedSearch] = useState("");
   const [breedOptions, setBreedOptions] = useState<BreedRecord[]>([]);
   const [isSearchingBreeds, setIsSearchingBreeds] = useState(false);
+  const [breedSearchFailed, setBreedSearchFailed] = useState(false);
   const [speciesSearch, setSpeciesSearch] = useState("");
   const [speciesOptions, setSpeciesOptions] = useState<SpeciesRecord[]>([]);
   const [isSearchingSpecies, setIsSearchingSpecies] = useState(false);
@@ -243,26 +244,34 @@ export default function PetsCreatePage() {
   useEffect(() => {
     const search = breedSearch.trim();
 
+    setBreedOptions([]);
+    setBreedSearchFailed(false);
     if (breedId || search.length < 2) {
-      setBreedOptions([]);
       setIsSearchingBreeds(false);
       return;
     }
 
+    let isCurrent = true;
+    setIsSearchingBreeds(true);
     const timeoutId = window.setTimeout(async () => {
-      setIsSearchingBreeds(true);
-
       try {
-        setBreedOptions(await listBreeds(search, species, 12, i18n.language));
-      } catch {
-        setBreedOptions([]);
+        const options = await listBreeds(search, species, 12, i18n.language);
+        if (isCurrent) setBreedOptions(options);
+      } catch (error) {
+        if (isCurrent) {
+          setBreedSearchFailed(true);
+          showError(error instanceof Error ? error.message : t("petForm.breedSearchFailed"));
+        }
       } finally {
-        setIsSearchingBreeds(false);
+        if (isCurrent) setIsSearchingBreeds(false);
       }
     }, 300);
 
-    return () => window.clearTimeout(timeoutId);
-  }, [breedId, breedSearch, i18n.language, species]);
+    return () => {
+      isCurrent = false;
+      window.clearTimeout(timeoutId);
+    };
+  }, [breedId, breedSearch, i18n.language, species, t]);
 
   useEffect(() => {
     const search = locationSearch.trim();
@@ -581,12 +590,12 @@ export default function PetsCreatePage() {
             </div>
 
             <form
-              className="mt-8 space-y-4 lg:mt-5"
+              className="@container mt-8 space-y-4 lg:mt-5"
               onSubmit={onSubmit}
               noValidate
             >
-              <div className="grid gap-4 xl:grid-cols-2">
-                <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4">
+                <div className="grid gap-4 @2xs:grid-cols-2">
                   <label className="relative block space-y-2">
                     <span className="text-sm font-medium text-black/70">
                       {t("petForm.name")}
@@ -613,7 +622,7 @@ export default function PetsCreatePage() {
                     <input
                       className={inputClassName}
                       value={speciesSearch}
-                      placeholder={t("pets.search")}
+                      placeholder={t("petForm.search")}
                       aria-invalid={Boolean(petForm.formState.errors.species)}
                       onChange={(event) => {
                         setSpeciesSearch(event.target.value);
@@ -678,7 +687,7 @@ export default function PetsCreatePage() {
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 @2xs:grid-cols-2">
                   <div className="relative space-y-2">
                     <span className="text-sm font-medium text-black/70">
                       {t("petForm.breed")}
@@ -686,14 +695,14 @@ export default function PetsCreatePage() {
                     <input
                       className={inputClassName}
                       value={breedSearch}
-                      placeholder={t("pets.search")}
+                      placeholder={t("petForm.search")}
                       onChange={(event) => {
                         setBreedSearch(event.target.value);
                         petForm.setValue("breedId", "", { shouldDirty: true });
                       }}
                     />
                     <input type="hidden" {...petForm.register("breedId")} />
-                    {breedSearch.trim().length >= 2 ? (
+                    {breedSearch.trim().length >= 2 && !breedId && !breedSearchFailed ? (
                       <div className="absolute z-10 w-full overflow-hidden rounded-xl border border-black/10 bg-white shadow-lg">
                         {isSearchingBreeds ? (
                           <p className="px-4 py-3 text-sm text-black/55">
@@ -796,8 +805,8 @@ export default function PetsCreatePage() {
                 </div>
               </div>
 
-              <div className="grid gap-4 2xl:grid-cols-[2fr_3fr]">
-                <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4">
+                <div className="grid gap-4 @2xs:grid-cols-2">
                   <label className="block space-y-2">
                     <span className="text-sm font-medium text-black/70">
                       {t("petForm.ageYears")}
@@ -826,7 +835,7 @@ export default function PetsCreatePage() {
                   </label>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 @2xs:grid-cols-2">
                   <label className="block space-y-2">
                     <span className="text-sm font-medium text-black/70">
                       {t("petForm.gender")}
@@ -859,7 +868,7 @@ export default function PetsCreatePage() {
                     </select>
                   </label>
 
-                  <label className="block space-y-2">
+                  <label className="block space-y-2 @2xs:col-span-2">
                     <span className="text-sm font-medium text-black/70">
                       {t("petForm.status")}
                     </span>

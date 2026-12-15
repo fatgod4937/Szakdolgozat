@@ -316,6 +316,8 @@
     "name": "Állat neve",
     "species": "Faj",
     "breed": "Fajta",
+    "search": "Keresés...",
+    "breedSearchFailed": "A fajták keresése nem sikerült. Próbáld újra.",
     "location": "Hely",
     "noLocations": "Nem található megfelelő hely.",
     "ageYears": "Kor években",

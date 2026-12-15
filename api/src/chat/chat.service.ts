@@ -155,17 +155,26 @@ export class ChatService {
       return { answer: documentedAnswer };
     }
 
-    const apiKey = this.configService.get<string>('AI_API_KEY');
+    const openRouterKey = this.configService
+      .get<string>('OPENROUTER_API_KEY')
+      ?.trim();
+    const apiKey =
+      openRouterKey || this.configService.get<string>('AI_API_KEY')?.trim();
 
     if (!apiKey) {
-      this.logger.warn('AI_API_KEY is not set; returning support fallback.');
+      this.logger.warn(
+        'No AI provider API key is set; returning support fallback.',
+      );
       return { answer: this.getSupportFallback(isHungarian, supportEmail) };
     }
 
-    const endpoint =
-      this.configService.get<string>('AI_API_URL') ??
-      'https://api.openai.com/v1/chat/completions';
-    const model = this.configService.get<string>('AI_MODEL') ?? 'gpt-4o-mini';
+    const endpoint = openRouterKey
+      ? 'https://openrouter.ai/api/v1/chat/completions'
+      : (this.configService.get<string>('AI_API_URL') ??
+        'https://api.openai.com/v1/chat/completions');
+    const model = openRouterKey
+      ? 'google/gemma-4-31b-it:free'
+      : (this.configService.get<string>('AI_MODEL') ?? 'gpt-4o-mini');
     const systemMessage = [
       'You are the Floofs adoption app support assistant.',
       'Reply in the same language as the user question, even when it is not English or Hungarian. Translate documented answers faithfully when needed.',
@@ -198,9 +207,8 @@ export class ChatService {
       });
 
       if (!response.ok) {
-        const body = (await response.text().catch(() => '')).slice(0, 300);
         this.logger.error(
-          `AI provider ${endpoint} (model ${model}) responded ${response.status}: ${body}`,
+          `AI provider ${endpoint} (model ${model}) responded ${response.status}`,
         );
         throw new Error(`AI provider responded with ${response.status}`);
       }
@@ -209,6 +217,10 @@ export class ChatService {
         choices?: Array<{ message?: { content?: string } }>;
       };
       const answer = payload.choices?.[0]?.message?.content?.trim();
+
+      if (!answer) {
+        this.logger.warn(`AI provider ${endpoint} returned an empty answer.`);
+      }
 
       return {
         answer: answer || this.getSupportFallback(isHungarian, supportEmail),

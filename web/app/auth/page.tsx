@@ -145,7 +145,7 @@ export default function AuthPage() {
       <div className="absolute right-[-4rem] top-40 h-72 w-72 rounded-full bg-[#ffd8b0]/40 blur-3xl" />
 
       <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-7xl flex-col justify-center px-6 py-12 lg:flex-row lg:items-center lg:px-12">
-        <div className="max-w-xl space-y-6">
+        <div className="min-w-0 max-w-xl space-y-6 lg:flex-1">
           <span className="inline-flex rounded-full border border-black/10 bg-white/70 px-4 py-2 text-sm font-medium shadow-sm backdrop-blur">
             {t("auth.account")}
           </span>
@@ -168,7 +168,7 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <div className="mt-10 w-full max-w-xl lg:mt-0 lg:pl-12">
+        <div className="mt-10 w-full min-w-0 max-w-xl lg:mt-0 lg:flex-1 lg:pl-12">
           <div className="rounded-[2rem] border border-black/8 bg-white/90 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.08)] backdrop-blur md:p-8">
             <div className="flex flex-wrap gap-3">
               <button

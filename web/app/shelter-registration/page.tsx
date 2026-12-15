@@ -39,7 +39,9 @@ export default function ShelterRegistrationPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [documents, setDocuments] = useState<File[]>([]);
-  const [documentError, setDocumentError] = useState<DocumentError | null>(null);
+  const [documentError, setDocumentError] = useState<DocumentError | null>(
+    null,
+  );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const form = useForm<ShelterRegistrationValues>({
     mode: "onBlur",
@@ -109,17 +111,36 @@ export default function ShelterRegistrationPage() {
       <div className="absolute left-[-6rem] top-24 h-56 w-56 rounded-full bg-[#fec8e9]/35 blur-3xl" />
       <div className="absolute right-[-4rem] top-40 h-72 w-72 rounded-full bg-[#ffd8b0]/40 blur-3xl" />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col px-6 py-12 lg:flex-row lg:items-start lg:px-12">
-        <div className="max-w-xl space-y-6 lg:sticky lg:top-28">
-          <span className="inline-flex rounded-full border border-black/10 bg-white/70 px-4 py-2 text-sm font-medium shadow-sm backdrop-blur">
-            {t("shelterRegistration.eyebrow")}
-          </span>
-          <h1 className="text-4xl font-semibold tracking-tight text-black sm:text-5xl">
-            {t("shelterRegistration.title")}
-          </h1>
-          <p className="max-w-lg text-base leading-7 text-black/70">
-            {t("shelterRegistration.description")}
-          </p>
+      <div className="relative mx-auto w-full max-w-7xl px-6 py-12 lg:px-12">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-12">
+          <div className="min-w-0 space-y-6">
+            <span className="inline-flex rounded-full border border-black/10 bg-white/70 px-4 py-2 text-sm font-medium shadow-sm backdrop-blur">
+              {t("shelterRegistration.eyebrow")}
+            </span>
+            <h1 className="text-4xl font-semibold tracking-tight text-black sm:text-5xl">
+              {t("shelterRegistration.title")}
+            </h1>
+            <p className="max-w-lg text-base leading-7 text-black/70">
+              {t("shelterRegistration.description")}
+            </p>
+            <p className="text-sm text-black/60">
+              {t("shelterRegistration.alreadyRegistered")}{" "}
+              <Link
+                to="/auth"
+                className="font-semibold text-[#aa2f75] underline"
+              >
+                {t("auth.login")}
+              </Link>
+              . {t("shelterRegistration.registeringAdopter")}{" "}
+              <Link
+                to="/auth?mode=register"
+                className="font-semibold text-[#aa2f75] underline"
+              >
+                {t("shelterRegistration.signUpHere")}
+              </Link>
+              .
+            </p>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {[
               t("shelterRegistration.stepDetails"),
@@ -135,61 +156,175 @@ export default function ShelterRegistrationPage() {
               </div>
             ))}
           </div>
-          <p className="text-sm text-black/60">
-            {t("shelterRegistration.alreadyRegistered")}{" "}
-            <Link to="/auth" className="font-semibold text-[#aa2f75] underline">
-              {t("auth.login")}
-            </Link>
-            . {t("shelterRegistration.registeringAdopter")}{" "}
-            <Link
-              to="/auth?mode=register"
-              className="font-semibold text-[#aa2f75] underline"
-            >
-              {t("shelterRegistration.signUpHere")}
-            </Link>
-            .
-          </p>
         </div>
 
-        <div className="mt-10 w-full max-w-xl lg:mt-0 lg:pl-12">
+        <div className="mt-10 w-full">
           <form
-            className="space-y-4 rounded-[2rem] border border-black/8 bg-white/90 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.08)] backdrop-blur md:p-8"
+            className="grid gap-8 rounded-[2rem] border border-black/8 bg-white/90 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.08)] backdrop-blur md:p-8 lg:grid-cols-2 lg:gap-12"
             onSubmit={form.handleSubmit(onSubmit)}
             noValidate
           >
-            <h2 className="text-lg font-semibold">{t("shelterRegistration.details")}</h2>
-            <Field label={t("shelterRegistration.name")} error={form.formState.errors.name?.message}>
-              <input
-                className={inputClassName}
-                {...form.register("name", { required: t("shelterRegistration.nameRequired") })}
-              />
-            </Field>
-            <Field
-              label={t("shelterRegistration.descriptionLabel")}
-              error={form.formState.errors.description?.message}
-            >
-              <textarea
-                className={`${inputClassName} min-h-28`}
-                {...form.register("description", {
-                  required: t("shelterRegistration.descriptionRequired"),
-                })}
-              />
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t("shelterRegistration.city")} error={form.formState.errors.city?.message}>
+            <div className="@container min-w-0 space-y-4">
+              <h2 className="text-lg font-semibold">
+                {t("shelterRegistration.details")}
+              </h2>
+              <Field
+                label={t("shelterRegistration.name")}
+                error={form.formState.errors.name?.message}
+              >
                 <input
                   className={inputClassName}
-                  {...form.register("city", { required: t("shelterRegistration.cityRequired") })}
+                  {...form.register("name", {
+                    required: t("shelterRegistration.nameRequired"),
+                  })}
                 />
               </Field>
               <Field
-                label={t("shelterRegistration.contactEmail")}
-                error={form.formState.errors.contactEmail?.message}
+                label={t("shelterRegistration.descriptionLabel")}
+                error={form.formState.errors.description?.message}
+              >
+                <textarea
+                  className={`${inputClassName} min-h-28`}
+                  {...form.register("description", {
+                    required: t("shelterRegistration.descriptionRequired"),
+                  })}
+                />
+              </Field>
+              <div className="grid gap-4 @sm:grid-cols-2">
+                <Field
+                  label={t("shelterRegistration.city")}
+                  labelClassName="@sm:min-h-10"
+                  error={form.formState.errors.city?.message}
+                >
+                  <input
+                    className={inputClassName}
+                    {...form.register("city", {
+                      required: t("shelterRegistration.cityRequired"),
+                    })}
+                  />
+                </Field>
+                <Field
+                  label={t("shelterRegistration.contactEmail")}
+                  labelClassName="@sm:min-h-10"
+                  error={form.formState.errors.contactEmail?.message}
+                >
+                  <input
+                    type="email"
+                    className={inputClassName}
+                    {...form.register("contactEmail", {
+                      required: t("auth.emailRequired"),
+                      pattern: {
+                        value: /\S+@\S+\.\S+/,
+                        message: t("auth.emailInvalid"),
+                      },
+                    })}
+                  />
+                </Field>
+              </div>
+              <Field
+                label={t("shelterRegistration.website")}
+                error={form.formState.errors.websiteUrl?.message}
+              >
+                <input
+                  type="url"
+                  placeholder="https://example.org"
+                  className={inputClassName}
+                  {...form.register("websiteUrl", {
+                    validate: (value) =>
+                      !value ||
+                      value.startsWith("https://") ||
+                      t("shelterRegistration.websiteInvalid"),
+                  })}
+                />
+              </Field>
+
+              <Field
+                label={t("shelterRegistration.documents")}
+                hint={t("shelterRegistration.documentsHint")}
+                error={
+                  documentError
+                    ? t(`shelterRegistration.${documentError}`)
+                    : undefined
+                }
+              >
+                <input
+                  type="file"
+                  multiple
+                  accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                  aria-label={t("shelterRegistration.browse")}
+                  className="peer sr-only"
+                  onChange={(event) => {
+                    const selected = Array.from(event.target.files ?? []);
+                    const invalid = selected.find(
+                      (file) =>
+                        !ACCEPTED_TYPES.includes(file.type) ||
+                        file.size > MAX_FILE_SIZE_BYTES,
+                    );
+
+                    if (invalid || selected.length > 5) {
+                      setDocumentError(
+                        invalid ? "documentInvalid" : "documentLimit",
+                      );
+                      event.target.value = "";
+                      setDocuments([]);
+                      return;
+                    }
+
+                    setDocumentError(null);
+                    setDocuments(selected);
+                  }}
+                />
+                <span className="flex w-fit cursor-pointer items-center rounded-full border border-[#aa2f75] bg-[#fec8e9] px-4 py-2 text-sm font-semibold text-black transition hover:bg-[#ffb9df] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-black">
+                  {t("shelterRegistration.browse")}
+                </span>
+              </Field>
+              {documents.length > 0 ? (
+                <ul className="space-y-1 text-sm text-black/70">
+                  {documents.map((file) => (
+                    <li key={`${file.name}-${file.lastModified}`}>
+                      {file.name}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+
+            <div className="@container min-w-0 space-y-4">
+              <h2 className="text-lg font-semibold">
+                {t("shelterRegistration.account")}
+              </h2>
+              <div className="grid gap-4 @2xs:grid-cols-2">
+                <Field
+                  label={t("auth.lastName")}
+                  error={form.formState.errors.lastName?.message}
+                >
+                  <input
+                    className={inputClassName}
+                    {...form.register("lastName", {
+                      required: t("auth.lastNameRequired"),
+                    })}
+                  />
+                </Field>
+                <Field
+                  label={t("auth.firstName")}
+                  error={form.formState.errors.firstName?.message}
+                >
+                  <input
+                    className={inputClassName}
+                    {...form.register("firstName", {
+                      required: t("auth.firstNameRequired"),
+                    })}
+                  />
+                </Field>
+              </div>
+              <Field
+                label={t("auth.email")}
+                error={form.formState.errors.email?.message}
               >
                 <input
                   type="email"
                   className={inputClassName}
-                  {...form.register("contactEmail", {
+                  {...form.register("email", {
                     required: t("auth.emailRequired"),
                     pattern: {
                       value: /\S+@\S+\.\S+/,
@@ -198,209 +333,105 @@ export default function ShelterRegistrationPage() {
                   })}
                 />
               </Field>
-            </div>
-            <Field
-              label={t("shelterRegistration.website")}
-              error={form.formState.errors.websiteUrl?.message}
-            >
-              <input
-                type="url"
-                placeholder="https://example.org"
-                className={inputClassName}
-                {...form.register("websiteUrl", {
-                  validate: (value) =>
-                    !value ||
-                    value.startsWith("https://") ||
-                    t("shelterRegistration.websiteInvalid"),
-                })}
-              />
-            </Field>
-
-            <Field
-              label={t("shelterRegistration.documents")}
-              hint={t("shelterRegistration.documentsHint")}
-              error={documentError ? t(`shelterRegistration.${documentError}`) : undefined}
-            >
-              <input
-                type="file"
-                multiple
-                accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
-                aria-label={t("shelterRegistration.browse")}
-                className="peer sr-only"
-                onChange={(event) => {
-                  const selected = Array.from(event.target.files ?? []);
-                  const invalid = selected.find(
-                    (file) =>
-                      !ACCEPTED_TYPES.includes(file.type) ||
-                      file.size > MAX_FILE_SIZE_BYTES,
-                  );
-
-                  if (invalid || selected.length > 5) {
-                    setDocumentError(
-                      invalid
-                        ? "documentInvalid"
-                        : "documentLimit",
-                    );
-                    event.target.value = "";
-                    setDocuments([]);
-                    return;
-                  }
-
-                  setDocumentError(null);
-                  setDocuments(selected);
-                }}
-              />
-              <span className="flex w-fit cursor-pointer items-center rounded-full border border-[#aa2f75] bg-[#fec8e9] px-4 py-2 text-sm font-semibold text-black transition hover:bg-[#ffb9df] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-black">
-                {t("shelterRegistration.browse")}
-              </span>
-            </Field>
-            {documents.length > 0 ? (
-              <ul className="space-y-1 text-sm text-black/70">
-                {documents.map((file) => (
-                  <li key={`${file.name}-${file.lastModified}`}>{file.name}</li>
-                ))}
-              </ul>
-            ) : null}
-
-            <h2 className="pt-4 text-lg font-semibold">{t("shelterRegistration.account")}</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+              <PasswordStrengthMeter password={password} />
               <Field
-                label={t("auth.lastName")}
-                error={form.formState.errors.lastName?.message}
+                label={t("auth.phoneNumber")}
+                hint={t("auth.phoneHint")}
+                error={form.formState.errors.phoneNumber?.message}
+              >
+                <Controller
+                  control={form.control}
+                  name="phoneNumber"
+                  rules={{
+                    validate: (value) =>
+                      !value ||
+                      isValidHungarianPhoneNumber(value) ||
+                      t("auth.phoneInvalid"),
+                  }}
+                  render={({ field }) => (
+                    <HungarianPhoneNumberInput
+                      name={field.name}
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onChange={field.onChange}
+                      aria-label={t("auth.phoneNumber")}
+                    />
+                  )}
+                />
+              </Field>
+              <Field
+                label={t("auth.password")}
+                error={form.formState.errors.password?.message}
               >
                 <input
+                  type="password"
                   className={inputClassName}
-                  {...form.register("lastName", {
-                    required: t("auth.lastNameRequired"),
+                  {...form.register("password", {
+                    required: t("auth.passwordRequired"),
+                    minLength: {
+                      value: 8,
+                      message: t("auth.passwordMin", { count: 8 }),
+                    },
+                    validate: (value) =>
+                      (/[a-z]/.test(value) &&
+                        /[A-Z]/.test(value) &&
+                        /\d/.test(value) &&
+                        /[^A-Za-z0-9]/.test(value)) ||
+                      t("auth.passwordNotStrong"),
                   })}
                 />
               </Field>
               <Field
-                label={t("auth.firstName")}
-                error={form.formState.errors.firstName?.message}
+                label={t("auth.confirmPassword")}
+                error={form.formState.errors.confirmPassword?.message}
               >
                 <input
+                  type="password"
                   className={inputClassName}
-                  {...form.register("firstName", {
-                    required: t("auth.firstNameRequired"),
+                  {...form.register("confirmPassword", {
+                    required: t("auth.confirmPasswordRequired"),
+                    validate: (value) =>
+                      value === password || t("auth.passwordsDoNotMatch"),
                   })}
                 />
               </Field>
+              <label className="flex items-start gap-3 rounded-3xl border border-black/10 bg-[#fffdf9] p-4">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4"
+                  {...form.register("acceptTerms", {
+                    required: t("auth.termsRequired"),
+                  })}
+                />
+                <span className="text-sm leading-6 text-black/70">
+                  {t("auth.acceptTerms")}{" "}
+                  <Link
+                    to="/data-safety"
+                    target="_blank"
+                    className="font-semibold text-[#aa2f75] underline"
+                  >
+                    {t("footer.privacy")}
+                  </Link>
+                </span>
+              </label>
+              {form.formState.errors.acceptTerms ? (
+                <p className="text-sm text-[#b45309]">
+                  {form.formState.errors.acceptTerms.message}
+                </p>
+              ) : null}
+              {submitError ? (
+                <p className="text-sm text-[#b45309]">{submitError}</p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+                className="w-full rounded-2xl bg-[#fec8e9] px-5 py-3 text-sm font-semibold text-black shadow-[0_18px_40px_rgba(254,200,233,0.45)] disabled:opacity-70"
+              >
+                {form.formState.isSubmitting
+                  ? t("auth.registering")
+                  : t("shelterRegistration.submit")}
+              </button>
             </div>
-            <Field
-              label={t("auth.email")}
-              error={form.formState.errors.email?.message}
-            >
-              <input
-                type="email"
-                className={inputClassName}
-                {...form.register("email", {
-                  required: t("auth.emailRequired"),
-                  pattern: {
-                    value: /\S+@\S+\.\S+/,
-                    message: t("auth.emailInvalid"),
-                  },
-                })}
-              />
-            </Field>
-            <PasswordStrengthMeter password={password} />
-            <Field
-              label={t("auth.phoneNumber")}
-              hint={t("auth.phoneHint")}
-              error={form.formState.errors.phoneNumber?.message}
-            >
-              <Controller
-                control={form.control}
-                name="phoneNumber"
-                rules={{
-                  validate: (value) =>
-                    !value ||
-                    isValidHungarianPhoneNumber(value) ||
-                    t("auth.phoneInvalid"),
-                }}
-                render={({ field }) => (
-                  <HungarianPhoneNumberInput
-                    name={field.name}
-                    value={field.value}
-                    onBlur={field.onBlur}
-                    onChange={field.onChange}
-                    aria-label={t("auth.phoneNumber")}
-                  />
-                )}
-              />
-            </Field>
-            <Field
-              label={t("auth.password")}
-              error={form.formState.errors.password?.message}
-            >
-              <input
-                type="password"
-                className={inputClassName}
-                {...form.register("password", {
-                  required: t("auth.passwordRequired"),
-                  minLength: {
-                    value: 8,
-                    message: t("auth.passwordMin", { count: 8 }),
-                  },
-                  validate: (value) =>
-                    (/[a-z]/.test(value) &&
-                      /[A-Z]/.test(value) &&
-                      /\d/.test(value) &&
-                      /[^A-Za-z0-9]/.test(value)) ||
-                    t("auth.passwordNotStrong"),
-                })}
-              />
-            </Field>
-            <Field
-              label={t("auth.confirmPassword")}
-              error={form.formState.errors.confirmPassword?.message}
-            >
-              <input
-                type="password"
-                className={inputClassName}
-                {...form.register("confirmPassword", {
-                  required: t("auth.confirmPasswordRequired"),
-                  validate: (value) =>
-                    value === password || t("auth.passwordsDoNotMatch"),
-                })}
-              />
-            </Field>
-            <label className="flex items-start gap-3 rounded-3xl border border-black/10 bg-[#fffdf9] p-4">
-              <input
-                type="checkbox"
-                className="mt-1 h-4 w-4"
-                {...form.register("acceptTerms", {
-                  required: t("auth.termsRequired"),
-                })}
-              />
-              <span className="text-sm leading-6 text-black/70">
-                {t("auth.acceptTerms")}{" "}
-                <Link
-                  to="/data-safety"
-                  target="_blank"
-                  className="font-semibold text-[#aa2f75] underline"
-                >
-                  {t("footer.privacy")}
-                </Link>
-              </span>
-            </label>
-            {form.formState.errors.acceptTerms ? (
-              <p className="text-sm text-[#b45309]">
-                {form.formState.errors.acceptTerms.message}
-              </p>
-            ) : null}
-            {submitError ? (
-              <p className="text-sm text-[#b45309]">{submitError}</p>
-            ) : null}
-            <button
-              type="submit"
-              disabled={form.formState.isSubmitting}
-              className="w-full rounded-2xl bg-[#fec8e9] px-5 py-3 text-sm font-semibold text-black shadow-[0_18px_40px_rgba(254,200,233,0.45)] disabled:opacity-70"
-            >
-              {form.formState.isSubmitting
-                ? t("auth.registering")
-                : t("shelterRegistration.submit")}
-            </button>
           </form>
         </div>
       </div>
@@ -410,18 +441,24 @@ export default function ShelterRegistrationPage() {
 
 function Field({
   label,
+  labelClassName,
   hint,
   error,
   children,
 }: {
   label: string;
+  labelClassName?: string;
   hint?: string;
   error?: string;
   children: React.ReactNode;
 }) {
   return (
-    <label className="block space-y-2">
-      <span className="text-sm font-medium text-black/70">{label}</span>
+    <label className="block min-w-0 space-y-2">
+      <span
+        className={`block text-sm font-medium text-black/70 ${labelClassName ?? ""}`}
+      >
+        {label}
+      </span>
       {children}
       {hint ? (
         <span className="block text-xs text-black/50">{hint}</span>

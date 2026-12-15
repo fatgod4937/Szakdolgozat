@@ -41,7 +41,7 @@ export default function AuthRegisterForm({ onSubmit, submitError }: Props) {
   const password = form.watch("password");
   return (
     <form
-      className="mt-8 space-y-4"
+      className="@container mt-8 space-y-4"
       onSubmit={form.handleSubmit(onSubmit)}
       noValidate
     >
@@ -55,7 +55,7 @@ export default function AuthRegisterForm({ onSubmit, submitError }: Props) {
         </Link>
         .
       </p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @2xs:grid-cols-2">
         <Field
           label={t("auth.lastName")}
           error={form.formState.errors.lastName?.message}
@@ -206,8 +206,8 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block space-y-2">
-      <span className="text-sm font-medium text-black/70">{label}</span>
+    <label className="block min-w-0 space-y-2">
+      <span className="block text-sm font-medium text-black/70">{label}</span>
       {children}
       {hint ? (
         <span className="block text-xs text-black/50">{hint}</span>

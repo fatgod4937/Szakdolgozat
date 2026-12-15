@@ -129,6 +129,9 @@ export default function QuickActions() {
             <div className="max-w-[85%] rounded-lg bg-[#fff3fa] p-3 text-sm leading-6 text-black/75">
               {t("actions.supportGreeting")}
             </div>
+            <p className="text-xs leading-5 text-black/60">
+              {t("actions.supportPrivacy")}
+            </p>
             {faqAnswers.map(([question, answer], index) => (
               <div key={question} className="border-t border-black/8 pt-2">
                 <button
