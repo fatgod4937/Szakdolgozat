@@ -155,26 +155,19 @@ export class ChatService {
       return { answer: documentedAnswer };
     }
 
-    const openRouterKey = this.configService
+    const apiKey = this.configService
       .get<string>('OPENROUTER_API_KEY')
       ?.trim();
-    const apiKey =
-      openRouterKey || this.configService.get<string>('AI_API_KEY')?.trim();
 
     if (!apiKey) {
       this.logger.warn(
-        'No AI provider API key is set; returning support fallback.',
+        'OPENROUTER_API_KEY is not set; returning support fallback.',
       );
       return { answer: this.getSupportFallback(isHungarian, supportEmail) };
     }
 
-    const endpoint = openRouterKey
-      ? 'https://openrouter.ai/api/v1/chat/completions'
-      : (this.configService.get<string>('AI_API_URL') ??
-        'https://api.openai.com/v1/chat/completions');
-    const model = openRouterKey
-      ? 'google/gemma-4-31b-it:free'
-      : (this.configService.get<string>('AI_MODEL') ?? 'gpt-4o-mini');
+    const endpoint = 'https://openrouter.ai/api/v1/chat/completions';
+    const model = 'google/gemma-4-31b-it:free';
     const systemMessage = [
       'You are the Floofs adoption app support assistant.',
       'Reply in the same language as the user question, even when it is not English or Hungarian. Translate documented answers faithfully when needed.',
